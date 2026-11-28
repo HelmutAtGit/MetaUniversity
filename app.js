@@ -183,22 +183,75 @@ backButton?.addEventListener('click', () => {
   questionSlot.querySelector('input')?.focus();
 });
 
-function categoryForInterest(interest) {
-  const map = {
-    'Technology & data': 'technology and data skills',
-    'Business & entrepreneurship': 'business and entrepreneurship',
-    Health: 'health and wellbeing',
-    'Creative arts & design': 'creative arts and design',
-    'Trades & engineering': 'trades and engineering',
-    'Education & social impact': 'education and social impact'
-  };
-  return map[interest] || 'career and personal development';
-}
-
-function queryLink(query, site) {
-  const params = new URLSearchParams({ q: `site:${site} ${query}` });
-  return `https://www.google.com/search?${params.toString()}`;
-}
+const courseCatalog = [
+  {
+    title: 'Digital skills: succeeding in a digital world', provider: 'The Open University · OpenLearn',
+    url: 'https://www.open.edu/openlearn/digital-computing/digital-skills-succeeding-digital-world',
+    fields: ['Technology & data'], level: 'Introductory', time: '24 hours · flexible pace', cost: 'Free; free statement and digital badge available',
+    format: 'Downloadable PDF for offline study', offline: true, career: false,
+    detail: 'Build confidence with online identity, digital wellbeing and using digital tools for study and work.'
+  },
+  {
+    title: 'Google Data Analytics Professional Certificate', provider: 'Google · Coursera',
+    url: 'https://www.coursera.org/professional-certificates/google-data-analytics',
+    fields: ['Technology & data'], level: 'Beginner · no degree or prior experience required', time: 'About 6 months at 10 hours a week',
+    cost: 'Paid certificate pathway; current price and any aid depend on country and enrollment option',
+    format: 'Online; PC or mobile with internet', offline: false, career: true,
+    detail: 'A nine-course program covering data analysis skills, with a career credential on completion.'
+  },
+  {
+    title: 'Entrepreneurship – from ideas to reality', provider: 'The Open University · OpenLearn',
+    url: 'https://www.open.edu/openlearn/money-business/entrepreneurship-ideas-reality',
+    fields: ['Business & entrepreneurship'], level: 'Intermediate', time: '24 hours · 8 sessions',
+    cost: 'Free; optional Open University badge (not an accredited qualification)', format: 'Downloadable course materials for offline study', offline: true, career: true,
+    detail: 'Work through business ideas, business models, funding, location and the skills and risks involved in starting a business.'
+  },
+  {
+    title: 'The Primary Health Care Approach: A Short Course', provider: 'WHO Academy',
+    url: 'https://whoacademy.org/learning/course-v1:WHOA+0137_PHC_EN+2026',
+    fields: ['Health'], level: 'Introductory · for a broad audience', time: 'About 1.5 hours · 5 modules',
+    cost: 'Free; WHO Academy Award of Completion available', format: 'Self-paced online course', offline: false, career: false,
+    detail: 'Learn the core components of primary health care and how health systems can put the approach into practice.'
+  },
+  {
+    title: 'Design thinking', provider: 'The Open University · OpenLearn',
+    url: 'https://www.open.edu/openlearn/science-maths-technology/design-innovation/design-thinking',
+    fields: ['Creative arts & design'], level: 'Introductory', time: 'About 10 hours',
+    cost: 'Free; free statement of participation available', format: 'Downloadable PDF for offline study', offline: true, career: false,
+    detail: 'Use structured creative methods to investigate design problems and develop possible solutions.'
+  },
+  {
+    title: 'Engineering: The nature of problems', provider: 'The Open University · OpenLearn',
+    url: 'https://www.open.edu/openlearn/science-maths-technology/engineering-technology/engineering-the-nature-problems',
+    fields: ['Trades & engineering'], level: 'Intermediate · Level 2', time: 'About 40 hours',
+    cost: 'Free; free statement of participation and a digital badge may be available',
+    format: 'Downloadable PDF and other formats for offline study', offline: true, career: false,
+    detail: 'Explore how engineers frame problems and use evidence to develop solutions. This is theory, not a hands-on trade qualification.'
+  },
+  {
+    title: 'Learning to Teach Online', provider: 'UNSW Sydney · Coursera',
+    url: 'https://www.coursera.org/learn/teach-online',
+    fields: ['Education & social impact'], level: 'Beginner', time: 'About 1–3 months · flexible pace',
+    cost: 'Course access and certificate options vary; check current terms on Coursera',
+    format: 'Online; internet required', offline: false, career: true,
+    detail: 'Develop practical strategies for teaching online, including learner engagement and digital lesson design.'
+  },
+  {
+    title: 'Take your teaching online', provider: 'The Open University · OpenLearn',
+    url: 'https://www.open.edu/openlearn/education-development/education/take-your-teaching-online/content-section-overview',
+    fields: ['Education & social impact'], level: 'Introductory', time: '8 weeks · about 4 hours a week',
+    cost: 'Free; free statement of participation and digital badge available',
+    format: 'Downloadable PDF and other formats for offline study', offline: true, career: true,
+    detail: 'Plan digital learning materials, choose teaching technologies and use accessible approaches to online teaching.'
+  },
+  {
+    title: 'Introduction to making political and social change', provider: 'The Open University · OpenLearn',
+    url: 'https://www.open.edu/openlearn/society-politics-law/introduction-making-political-and-social-change',
+    fields: ['Education & social impact'], level: 'Introductory', time: 'Self-paced', cost: 'Free',
+    format: 'Online learning materials', offline: false, career: false,
+    detail: 'An introduction to civic participation, community action and ways to create social change.'
+  }
+];
 
 function appendAssistantMessage(html) {
   const row = document.createElement('div');
@@ -232,26 +285,40 @@ function showAssistant() {
   dialog.setAttribute('aria-labelledby', 'intake-title-results');
   transcript.replaceChildren();
   const interests = answers.interests || [];
-  const categories = interests.map(categoryForInterest);
-  const chosen = categories.length ? categories.join(' and ') : 'a new area';
+  const chosen = interests.length ? interests.join(' and ') : 'a new area';
   const goalText = answers.goal === 'Move into a new profession' ? 'a possible career change' : 'learning for personal interest';
   const access = (answers.connectivity || []).join(' and ').toLowerCase();
   const budget = `${answers.budget.currency} ${new Intl.NumberFormat(undefined, { maximumFractionDigits: 0 }).format(answers.budget.amount)}`;
   const ageNote = answers.age === 'Under 18' ? 'Because you are under 18, involve a parent, guardian or trusted adviser before enrolling or sharing personal details.' : '';
   const levelNote = `You’re currently at ${answers.education.toLowerCase()}`;
-  const accessNote = answers.connectivity.includes('Offline only') ? ' You selected offline-only access, so check that materials can be downloaded or used without a connection.' : ` You can study using ${access}.`;
-  const budgetNote = answers.budget.amount === 0 ? ' You entered a zero monthly budget, so begin by checking free learning materials and scholarships.' : ` Your stated monthly budget is ${budget}; compare the full price, including certificates and exam fees.`;
-  const searchTerm = `${categories.length ? categories.join(' ') : 'beginner skills'} beginner course`.trim();
-  const safeTerm = escapeHtml(searchTerm);
-  const resourceCards = [
-    { label: 'Search edX learning resources', domain: 'edx.org', detail: 'Open current search results on edX.' },
-    { label: 'Search Coursera learning resources', domain: 'coursera.org', detail: 'Compare course topics and formats on Coursera.' },
-    { label: 'Search OpenLearn materials', domain: 'open.edu/openlearn', detail: 'Look for open learning materials from The Open University.' }
-  ];
-  const cardsHtml = resourceCards.map((resource) => `<article class="resource-card"><strong>${resource.label}</strong><p>${resource.detail}</p><a href="${queryLink(searchTerm, resource.domain)}" target="_blank" rel="noopener noreferrer">Open live search</a></article>`).join('');
+  const offlineOnly = answers.connectivity.includes('Offline only');
+  const zeroBudget = answers.budget.amount === 0;
+  const careerGoal = answers.goal === 'Move into a new profession';
+  const accessNote = offlineOnly ? ' You selected offline-only access; the options below are limited to materials the provider says can be downloaded. Download them before going offline.' : ` You can study using ${access}.`;
+  const budgetNote = zeroBudget ? ' You entered a zero monthly budget, so I have filtered out paid programs.' : ` Your stated monthly budget is ${budget}; confirm the current total price in your country, including certificates and exam fees.`;
+  recommendedCourses = courseCatalog
+    .filter((course) => !interests.length || course.fields.some((field) => interests.includes(field)))
+    .filter((course) => !offlineOnly || course.offline)
+    .filter((course) => !zeroBudget || course.cost.startsWith('Free'))
+    .map((course) => ({
+      ...course,
+      score: (course.fields.some((field) => interests.includes(field)) ? 5 : 0) +
+        (offlineOnly && course.offline ? 4 : 0) + (careerGoal && course.career ? 3 : 0) +
+        (!careerGoal && !course.career ? 1 : 0) +
+        (answers.education === 'Secondary school' && (course.level.startsWith('Introductory') || course.level.startsWith('Beginner')) ? 2 : 0) +
+        (answers.education === 'Technical or vocational training' && (course.fields.includes('Trades & engineering') || course.career) ? 2 : 0) +
+        (['Some college or university', 'Bachelor’s degree', 'Postgraduate degree'].includes(answers.education) && (course.level.includes('Intermediate') || course.career) ? 2 : 0)
+    }))
+    .sort((a, b) => b.score - a.score)
+    .slice(0, 3);
+  const cardsHtml = recommendedCourses.map((course, index) => `<article class="resource-card"><span class="resource-index">0${index + 1} · ${escapeHtml(course.provider)}</span><strong>${escapeHtml(course.title)}</strong><p>${escapeHtml(course.detail)}</p><p class="course-meta"><b>${escapeHtml(course.level)}</b> · ${escapeHtml(course.time)}<br><b>${escapeHtml(course.cost)}</b><br>${escapeHtml(course.format)}</p><a href="${escapeHtml(course.url)}" target="_blank" rel="noopener noreferrer">View this course</a></article>`).join('');
   const heading = answers.goal === 'Move into a new profession' ? 'A career change can start with small, connected steps.' : 'Curiosity is a good place to begin.';
-  appendAssistantMessage(`<p><strong>${heading}</strong></p><p>${levelNote}. Your interests point toward ${escapeHtml(chosen)} and your goal is ${goalText}.${accessNote}${budgetNote}</p>${ageNote ? `<p>${escapeHtml(ageNote)}</p>` : ''}<p>Here are live web searches you can use to explore current course options. They open in a new tab; results, fees and availability are set by each provider. The search links include your selected topic only.</p><div class="resource-list">${cardsHtml}</div>`);
+  const listIntro = offlineOnly ? 'Here are specific downloadable options based on your interests.' : 'Here are specific courses and learning programs matched to your interests.';
+  const noMatch = offlineOnly ? '<p>I do not have a verified downloadable option for that field in this small sample yet. If you can connect briefly, I can show online courses too.</p>' : '<p>I do not have a specific course for that combination in this sample catalogue yet. Try another interest to see a matched option.</p>';
+  appendAssistantMessage(`<p><strong>${heading}</strong></p><p>${levelNote}. Your interests point toward ${escapeHtml(chosen)} and your goal is ${goalText}.${accessNote}${budgetNote}</p>${ageNote ? `<p>${escapeHtml(ageNote)}</p>` : ''}<p>${listIntro}</p>${cardsHtml ? `<div class="resource-list">${cardsHtml}</div>` : noMatch}<p class="catalog-note">This prototype uses a small hand-picked catalogue, not live AI search. Prices, availability and recognition can change; check the provider page before enrolling. Free introductory courses do not by themselves qualify you for a regulated profession.</p>`);
 }
+
+let recommendedCourses = [];
 
 chatForm?.addEventListener('submit', (event) => {
   event.preventDefault();
@@ -260,13 +327,13 @@ chatForm?.addEventListener('submit', (event) => {
   appendUserMessage(message);
   chatInput.value = '';
   const lower = message.toLowerCase();
-  let response = 'This preview can use your answers to shape a search phrase. Open one of the provider searches above to see current resources.';
+  let response = recommendedCourses.length ? `I have shortlisted ${recommendedCourses[0].title} from ${recommendedCourses[0].provider}. ${recommendedCourses[0].detail}` : 'I do not have a matched course in the current sample catalogue yet. Try a different interest or connectivity option.';
   if (lower.includes('budget') || lower.includes('cost') || lower.includes('price')) {
     response = `Your stated monthly budget is ${answers.budget.currency} ${new Intl.NumberFormat(undefined, { maximumFractionDigits: 0 }).format(answers.budget.amount)}. Check tuition, certificate fees and any exam costs on the provider’s current page before you commit.`;
   } else if (lower.includes('offline') || lower.includes('download')) {
-    response = answers.connectivity.includes('Offline only') ? 'You selected offline-only access. Look for downloadable lessons and confirm whether activities or assessments also work without a connection.' : 'You selected connected access. If offline study would help, include “downloadable” in your search and confirm availability with the provider.';
+    response = answers.connectivity.includes('Offline only') ? (recommendedCourses.length ? `${recommendedCourses[0].title} has downloadable materials. Download them before going offline; interactive activities may still need internet.` : 'I have no verified downloadable match for these answers yet. If you can connect briefly, I can show online resources too.') : 'Your selected courses are online. Check the provider page for downloads before relying on offline access.';
   } else if (lower.includes('career') || lower.includes('job') || lower.includes('profession')) {
-    response = 'For a new profession, compare beginner courses by prerequisites, practical projects, time commitment and whether employers in your target field recognize the qualification.';
+    response = recommendedCourses.find((course) => course.career) ? `For a career path, start with ${recommendedCourses.find((course) => course.career).title}. Check prerequisites, practical projects, total fees and whether employers in your target country recognize the credential.` : 'The current matches are introductory learning, not job qualifications. For a new profession, check local entry requirements and whether employers recognize a course before paying for a certificate.';
   }
   window.setTimeout(() => appendAssistantMessage(`<p>${escapeHtml(response)}</p>`), 180);
 });

@@ -1,15 +1,10 @@
-METAUNIVERSITY LANDING PAGE
+MetaUniversity landing page prototype
 
-This is a static front-end prototype. It does not need Node.js, a database, or an account system.
+Run locally
+1. Extract this archive.
+2. Open index.html in a modern browser.
 
-Run it locally:
-1. Extract this folder.
-2. Open index.html in your browser.
+The Get Started flow gives recommendations from a small hand-picked sample catalogue. It is not connected to live AI search, country-specific prices, or enrollment systems. Open each provider page to confirm current fees, access, and recognition. OpenLearn course pages offer downloadable materials for the offline options; download them before disconnecting.
 
-If you prefer a local web server, open a terminal in this folder and run:
-  python -m http.server 8000
-Then open http://localhost:8000
-
-The Get Started flow and assistant preview run in the browser. Live AI and course-catalogue search are not connected. The provider search links open web results using the selected topic.
-
-The Google Fonts link is optional; if it cannot load, the page uses system font fallbacks.
+Publish with GitHub Pages
+Create an empty GitHub repository, then upload index.html, styles.css, and app.js from this folder to the repository root. In Settings > Pages, choose Deploy from a branch, select main and /(root), and save. GitHub Pages is public on the internet unless your organization has configured private publishing.
